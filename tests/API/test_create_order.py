@@ -2,7 +2,7 @@ import pytest
 import requests
 import allure
 
-from data.data import CREATE_ORDER_ENDPOINT, DEFAULT_ORDER_PAYLOAD
+from data.data import ORDERS_ENDPOINT, DEFAULT_ORDER_PAYLOAD, REQUEST_TIMEOUT
 
 
 class TestCreateOrder:
@@ -21,7 +21,8 @@ class TestCreateOrder:
         if colors is not None:
             payload["color"] = colors
 
-        response = requests.post(CREATE_ORDER_ENDPOINT, json=payload)
+        response = requests.post(ORDERS_ENDPOINT, json=payload, timeout=REQUEST_TIMEOUT)
         assert response.status_code == 201
-        assert "track" in response.json()
-        assert isinstance(response.json()["track"], int)
+        body = response.json()
+        assert "track" in body
+        assert isinstance(body["track"], int)

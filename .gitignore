@@ -2,3 +2,4 @@ pytest.log
 allure-results/
 __pycache__/
 .pytest_cache/
+Practicum.postman_collection.json
