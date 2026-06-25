@@ -1,3 +1,5 @@
+import requests
+
 BASE_URL = "https://qa-scooter.education-services.ru"
 
 CREATE_COURIER_ENDPOINT = f"{BASE_URL}/api/v1/courier"
@@ -30,3 +32,13 @@ DEFAULT_ORDER_PAYLOAD = {
     "deliveryDate": "2026-07-01",
     "comment": "Автотест заказа"
 }
+
+
+def get_courier_id(login, password):
+    resp = requests.post(LOGIN_COURIER_ENDPOINT, data={
+        "login": login,
+        "password": password
+    })
+    if resp.status_code == 200:
+        return resp.json().get("id")
+    return None

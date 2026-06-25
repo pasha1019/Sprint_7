@@ -1,0 +1,4 @@
+DEBUG    urllib3.connectionpool:connectionpool.py:1061 Starting new HTTPS connection (1): qa-scooter.education-services.ru:443
+DEBUG    urllib3.connectionpool:connectionpool.py:544 https://qa-scooter.education-services.ru:443 "POST /api/v1/orders HTTP/1.1" 201 16
+DEBUG    urllib3.connectionpool:connectionpool.py:1061 Starting new HTTPS connection (1): qa-scooter.education-services.ru:443
+DEBUG    urllib3.connectionpool:connectionpool.py:544 https://qa-scooter.education-services.ru:443 "GET /api/v1/orders/track?t=692963 HTTP/1.1" 200 460

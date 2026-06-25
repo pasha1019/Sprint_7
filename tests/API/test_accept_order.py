@@ -3,27 +3,29 @@ import allure
 
 from data.data import (
     ACCEPT_ORDER_ENDPOINT,
-    CREATE_ORDER_ENDPOINT,
-    DEFAULT_ORDER_PAYLOAD,
+    GET_ORDER_BY_TRACK_ENDPOINT,
     ERROR_400_NOT_ENOUGH_DATA_SEARCH,
     ERROR_404_COURIER_NOT_FOUND_ACCEPT,
     ERROR_404_ORDER_ID_NOT_FOUND,
     ERROR_404_NOT_FOUND,
 )
+from data.data import get_courier_id
 
 
 class TestAcceptOrder:
 
     @allure.title("Успешное принятие заказа курьером возвращает ok true")
-    def test_accept_order_success(self, registered_courier_id):
-        courier_id = registered_courier_id
-        order_resp = requests.post(CREATE_ORDER_ENDPOINT, json=DEFAULT_ORDER_PAYLOAD)
-        assert order_resp.status_code == 201
-        track = order_resp.json()["track"]
+    def test_accept_order_success(self, created_order, registered_courier):
+        track = created_order
+        creds = registered_courier
+        login, password, _ = creds
+        courier_id = get_courier_id(login, password)
+        assert courier_id is not None
+
         order_by_track = requests.get(
-            f"https://qa-scooter.education-services.ru/api/v1/orders/track",
-            params={"t": track}
+            GET_ORDER_BY_TRACK_ENDPOINT, params={"t": track}
         )
+        assert order_by_track.status_code == 200
         order_id = order_by_track.json()["order"]["id"]
 
         response = requests.put(
@@ -34,14 +36,12 @@ class TestAcceptOrder:
         assert response.json() == {"ok": True}
 
     @allure.title("Запрос без id курьера возвращает ошибку")
-    def test_accept_order_no_courier_id(self):
-        order_resp = requests.post(CREATE_ORDER_ENDPOINT, json=DEFAULT_ORDER_PAYLOAD)
-        assert order_resp.status_code == 201
-        track = order_resp.json()["track"]
+    def test_accept_order_no_courier_id(self, created_order):
+        track = created_order
         order_by_track = requests.get(
-            f"https://qa-scooter.education-services.ru/api/v1/orders/track",
-            params={"t": track}
+            GET_ORDER_BY_TRACK_ENDPOINT, params={"t": track}
         )
+        assert order_by_track.status_code == 200
         order_id = order_by_track.json()["order"]["id"]
 
         response = requests.put(f"{ACCEPT_ORDER_ENDPOINT}/{order_id}")
@@ -49,14 +49,12 @@ class TestAcceptOrder:
         assert response.json()["message"] == ERROR_400_NOT_ENOUGH_DATA_SEARCH
 
     @allure.title("Запрос с неверным id курьера возвращает ошибку")
-    def test_accept_order_invalid_courier_id(self):
-        order_resp = requests.post(CREATE_ORDER_ENDPOINT, json=DEFAULT_ORDER_PAYLOAD)
-        assert order_resp.status_code == 201
-        track = order_resp.json()["track"]
+    def test_accept_order_invalid_courier_id(self, created_order):
+        track = created_order
         order_by_track = requests.get(
-            f"https://qa-scooter.education-services.ru/api/v1/orders/track",
-            params={"t": track}
+            GET_ORDER_BY_TRACK_ENDPOINT, params={"t": track}
         )
+        assert order_by_track.status_code == 200
         order_id = order_by_track.json()["order"]["id"]
 
         response = requests.put(
@@ -67,8 +65,12 @@ class TestAcceptOrder:
         assert response.json()["message"] == ERROR_404_COURIER_NOT_FOUND_ACCEPT
 
     @allure.title("Запрос без id заказа возвращает ошибку")
-    def test_accept_order_no_order_id(self, registered_courier_id):
-        courier_id = registered_courier_id
+    def test_accept_order_no_order_id(self, registered_courier):
+        creds = registered_courier
+        login, password, _ = creds
+        courier_id = get_courier_id(login, password)
+        assert courier_id is not None
+
         response = requests.put(
             f"{ACCEPT_ORDER_ENDPOINT}/",
             params={"courierId": courier_id}
@@ -77,8 +79,12 @@ class TestAcceptOrder:
         assert response.json()["message"] == ERROR_404_NOT_FOUND
 
     @allure.title("Запрос с неверным id заказа возвращает ошибку")
-    def test_accept_order_invalid_order_id(self, registered_courier_id):
-        courier_id = registered_courier_id
+    def test_accept_order_invalid_order_id(self, registered_courier):
+        creds = registered_courier
+        login, password, _ = creds
+        courier_id = get_courier_id(login, password)
+        assert courier_id is not None
+
         response = requests.put(
             f"{ACCEPT_ORDER_ENDPOINT}/999999999",
             params={"courierId": courier_id}

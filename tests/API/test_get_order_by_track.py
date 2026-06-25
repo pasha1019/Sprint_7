@@ -3,8 +3,6 @@ import requests
 
 from data.data import (
     GET_ORDER_BY_TRACK_ENDPOINT,
-    CREATE_ORDER_ENDPOINT,
-    DEFAULT_ORDER_PAYLOAD,
     ERROR_400_NOT_ENOUGH_DATA_SEARCH,
     ERROR_404_ORDER_NOT_FOUND,
 )
@@ -13,10 +11,8 @@ from data.data import (
 class TestGetOrderByTrack:
 
     @allure.title("Успешный запрос возвращает объект с заказом")
-    def test_get_order_by_track_success(self):
-        order_resp = requests.post(CREATE_ORDER_ENDPOINT, json=DEFAULT_ORDER_PAYLOAD)
-        assert order_resp.status_code == 201
-        track = order_resp.json()["track"]
+    def test_get_order_by_track_success(self, created_order):
+        track = created_order
 
         response = requests.get(GET_ORDER_BY_TRACK_ENDPOINT, params={"t": track})
         assert response.status_code == 200

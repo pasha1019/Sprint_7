@@ -1,0 +1,8 @@
+DEBUG    urllib3.connectionpool:connectionpool.py:1061 Starting new HTTPS connection (1): qa-scooter.education-services.ru:443
+DEBUG    urllib3.connectionpool:connectionpool.py:544 https://qa-scooter.education-services.ru:443 "POST /api/v1/courier HTTP/1.1" 201 11
+DEBUG    urllib3.connectionpool:connectionpool.py:1061 Starting new HTTPS connection (1): qa-scooter.education-services.ru:443
+DEBUG    urllib3.connectionpool:connectionpool.py:544 https://qa-scooter.education-services.ru:443 "POST /api/v1/courier/login HTTP/1.1" 404 72
+DEBUG    urllib3.connectionpool:connectionpool.py:1061 Starting new HTTPS connection (1): qa-scooter.education-services.ru:443
+DEBUG    urllib3.connectionpool:connectionpool.py:544 https://qa-scooter.education-services.ru:443 "POST /api/v1/courier/login HTTP/1.1" 200 11
+DEBUG    urllib3.connectionpool:connectionpool.py:1061 Starting new HTTPS connection (1): qa-scooter.education-services.ru:443
+DEBUG    urllib3.connectionpool:connectionpool.py:544 https://qa-scooter.education-services.ru:443 "DELETE /api/v1/courier/5178 HTTP/1.1" 200 11
