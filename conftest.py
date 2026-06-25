@@ -6,6 +6,7 @@ from data.data import (
     LOGIN_COURIER_ENDPOINT,
     CREATE_ORDER_ENDPOINT,
     LIST_ORDERS_ENDPOINT,
+    DELETE_COURIER_ENDPOINT,
     DEFAULT_ORDER_PAYLOAD,
 )
 from helpers.courier_helper import register_new_courier_and_return_login_password
@@ -50,4 +51,27 @@ def registered_courier():
         if resp.status_code == 200:
             courier_id = resp.json().get("id")
             if courier_id:
-                requests.delete(f"{CREATE_COURIER_ENDPOINT}/{courier_id}")
+                requests.delete(f"{DELETE_COURIER_ENDPOINT}/{courier_id}")
+
+
+@pytest.fixture
+def registered_courier_id():
+    creds = register_new_courier_and_return_login_password()
+    assert len(creds) == 3, "Курьер не создался"
+    login, password, _ = creds
+    resp = requests.post(LOGIN_COURIER_ENDPOINT, data={
+        "login": login,
+        "password": password
+    })
+    assert resp.status_code == 200
+    courier_id = resp.json()["id"]
+    yield courier_id
+    requests.delete(f"{DELETE_COURIER_ENDPOINT}/{courier_id}")
+
+
+@pytest.fixture
+def created_order():
+    response = requests.post(CREATE_ORDER_ENDPOINT, json=DEFAULT_ORDER_PAYLOAD)
+    assert response.status_code == 201
+    track = response.json()["track"]
+    yield track
